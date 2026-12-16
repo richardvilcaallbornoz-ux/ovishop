@@ -1,1 +1,247 @@
-<!DOCTYPE html> <html lang="es"> <head> <meta charset="UTF-8"> <title>OVI SHOP</title> </head> <body> <h1>OVI SHOP</h1> <p>Showroom en construcción</p> </body> </html>
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OVI SHOP | Virtual Showroom</title>
+<link rel="stylesheet" href="style.css">
+
+<style>
+.showroom {
+  position: relative;
+  align-items: flex-start;
+  padding-top: 80px;
+  padding-bottom: 50px;
+  justify-content: safe center;
+}
+
+.product {
+  position: relative;
+  background: transparent;
+  border: none;
+  color: white;
+}
+
+.product::before {
+  content: "";
+  position: absolute;
+  top: 12px;
+  left: -20px;
+  right: -20px;
+  height: 8px;
+  background: linear-gradient(#aaa, #444);
+}
+
+.product svg {
+  position: relative;
+  width: 100%;
+  height: 320px;
+  filter: drop-shadow(12px 20px 12px #0009);
+}
+
+.product:hover {
+  transform: scale(1.08) rotate(-2deg);
+}
+
+.product span {
+  display: block;
+  letter-spacing: 3px;
+  margin-top: 15px;
+}
+
+dialog {
+  margin: auto;
+  padding: 35px;
+  width: min(90%, 450px);
+  background: #181818;
+  color: white;
+  border: 1px solid #555;
+  border-radius: 12px;
+}
+
+dialog[open] {
+  animation: entrance .4s ease;
+}
+
+dialog::backdrop {
+  background: #000c;
+  backdrop-filter: blur(8px);
+}
+
+dialog svg {
+  width: 100%;
+  height: 280px;
+}
+
+.controls button, dialog button, select {
+  padding: 12px 20px;
+  margin: 8px;
+  background: #eeeeee;
+  color: #111;
+  border: none;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+@keyframes entrance {
+  from {
+    opacity: 0;
+    transform: scale(.75);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@media(max-width: 600px) {
+  h1 {
+    font-size: 28px;
+  }
+  .product {
+    flex-basis: 230px;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>OVI SHOP</h1>
+  <p>THE VIRTUAL SHOWROOM</p>
+</header>
+
+<main>
+  <section class="showroom" id="showroom"></section>
+
+  <div class="controls">
+    <button onclick="move(-1)" aria-label="Anterior">&#8592;</button>
+    <button onclick="move(1)" aria-label="Siguiente">&#8594;</button>
+  </div>
+
+  <p>EXPLORA NUESTRA COLECCIÓN</p>
+</main>
+
+<dialog id="details">
+  <div id="preview"></div>
+  <h2 id="productName"></h2>
+  <p>Modelo de demostración</p>
+
+  <br>
+
+  <label for="size">Selecciona tu talla</label>
+
+  <select id="size">
+    <option>S</option>
+    <option>M</option>
+    <option>L</option>
+    <option>XL</option>
+  </select>
+
+  <br>
+
+  <button onclick="document.getElementById('details').close()">
+    Volver a la colección
+  </button>
+</dialog>
+
+<script>
+
+const products = [
+  {
+    name: "ESSENTIAL BLACK",
+    color: "#242424"
+  },
+  {
+    name: "ESSENTIAL WHITE",
+    color: "#eae7e2"
+  },
+  {
+    name: "ESSENTIAL SAND",
+    color: "#ad9980"
+  }
+];
+
+function garment(color) {
+  return `
+  <svg viewBox="0 0 300 350">
+
+    <path d="M150 10 Q170 -5 166 18 L150 35
+      L65 85 L235 85 L150 35"
+      fill="none"
+      stroke="#a28e73"
+      stroke-width="5"
+      stroke-linejoin="round"/>
+
+    <path d="M105 65 L55 85 L12 145
+      L65 180 L83 150 L83 325
+      L217 325 L217 150 L235 180
+      L288 145 L245 85 L195 65
+      Q150 110 105 65 Z"
+      fill="${color}"
+      stroke="#777"
+      stroke-width="1.5"/>
+
+    <path d="M83 150 L90 315 M217 150 L210 315"
+      stroke="#000"
+      opacity=".15"
+      fill="none"/>
+
+    <text x="150" y="135"
+      text-anchor="middle"
+      fill="#888"
+      font-size="13"
+      letter-spacing="3">OVI</text>
+
+  </svg>`;
+}
+
+const showroom = document.getElementById("showroom");
+
+products.forEach((product, index) => {
+
+  const item = document.createElement("button");
+
+  item.className = "product";
+
+  item.innerHTML = garment(product.color)
+    + "<span>" + product.name + "</span>";
+
+  item.addEventListener("click", () => {
+    openProduct(index);
+  });
+
+  showroom.appendChild(item);
+
+});
+
+function openProduct(index) {
+
+  const product = products[index];
+
+  document.getElementById("preview").innerHTML =
+    garment(product.color);
+
+  document.getElementById("productName").textContent =
+    product.name;
+
+  document.getElementById("details").showModal();
+
+}
+
+function move(direction) {
+
+  showroom.scrollBy({
+    left: direction * 320,
+    behavior: "smooth"
+  });
+
+}
+
+</script>
+
+</body>
+</html>
+
